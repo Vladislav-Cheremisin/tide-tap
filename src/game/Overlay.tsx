@@ -1,0 +1,55 @@
+import { useGameStore } from './store';
+
+export function Overlay() {
+  const phase = useGameStore((s) => s.phase);
+  const score = useGameStore((s) => s.score);
+  const bestCombo = useGameStore((s) => s.bestCombo);
+  const start = useGameStore((s) => s.start);
+
+  if (phase === 'playing') return null;
+
+  const begin = () => start(performance.now());
+
+  return (
+    <div className="overlay" data-testid="overlay" data-phase={phase}>
+      {phase === 'ready' && (
+        <div className="panel">
+          <h1 className="panel__title">Волновой Такт</h1>
+          <p className="panel__text">
+            Тапай, когда волна касается линии прибоя. Точные попадания копят
+            комбо, промахи смывают полосу прибоя.
+          </p>
+          <button type="button" className="btn" onClick={begin}>
+            Играть
+          </button>
+        </div>
+      )}
+
+      {phase === 'won' && (
+        <div className="panel">
+          <h2 className="panel__title">Берег устоял!</h2>
+          <p className="panel__score">
+            Очки: <strong>{score}</strong>
+          </p>
+          <p className="panel__text">Лучшее комбо: {bestCombo}</p>
+          <button type="button" className="btn" onClick={begin}>
+            Ещё раз
+          </button>
+        </div>
+      )}
+
+      {phase === 'lost' && (
+        <div className="panel">
+          <h2 className="panel__title">Волна победила</h2>
+          <p className="panel__score">
+            Очки: <strong>{score}</strong>
+          </p>
+          <p className="panel__text">Лучшее комбо: {bestCombo}</p>
+          <button type="button" className="btn" onClick={begin}>
+            Рестарт
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,58 @@
+import { intervalFor, MAX_TIDE, waveProgress } from './logic';
+import { useGameStore } from './store';
+
+export function Shore() {
+  const phase = useGameStore((s) => s.phase);
+  const waves = useGameStore((s) => s.waves);
+  const waveIndex = useGameStore((s) => s.waveIndex);
+  const startedAt = useGameStore((s) => s.startedAt);
+  const now = useGameStore((s) => s.now);
+  const tide = useGameStore((s) => s.tide);
+  const lastHit = useGameStore((s) => s.lastHit);
+
+  const activeWave = phase === 'playing' ? waves[waveIndex] : undefined;
+  const interval = intervalFor(waveIndex);
+  const elapsed = now - startedAt;
+  const progress =
+    activeWave && phase === 'playing'
+      ? waveProgress(activeWave.hitTime, elapsed, interval)
+      : 0;
+
+  const splash = lastHit && lastHit.judgement !== 'miss' ? lastHit.judgement : null;
+  const tideRatio = tide / MAX_TIDE;
+
+  return (
+    <div className="shore" data-testid="shore">
+      <div className="sky" />
+      <div className="sun" />
+
+      <div
+        className="wave"
+        data-testid="wave"
+        data-progress={progress.toFixed(3)}
+        style={{
+          transform: `translateY(${(1 - progress) * 100}%)`,
+          opacity: phase === 'playing' ? 1 : 0,
+        }}
+      >
+        <div className="wave-crest" />
+      </div>
+
+      {splash && (
+        <div key={`${waveIndex}-${splash}`} className={`splash splash--${splash}`}>
+          <span>
+            {splash === 'perfect' ? 'ИДЕАЛЬНО' : 'ХОРОШО'}
+          </span>
+        </div>
+      )}
+
+      <div className="shoreline">
+        <div
+          className="tide-bar"
+          style={{ width: `${Math.max(0, tideRatio) * 100}%` }}
+        />
+        <div className="shore-line" />
+      </div>
+    </div>
+  );
+}
