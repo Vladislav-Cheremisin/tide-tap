@@ -1,5 +1,5 @@
 {
-  "cycleDay": 0,
+  "cycleDay": 1,
   "cycleDaysTotal": 7,
   "cycleComplete": false,
   "repo": "tide-tap",
@@ -15,12 +15,19 @@
     "Полировка: темы прибоя, частицы брызг и финальный баланс сложности"
   ],
   "createdAt": "2026-12-02",
-  "lastRunDate": "",
+  "lastRunDate": "2026-12-02",
   "attempts": {
     "date": "2026-12-02",
     "count": 1
   },
-  "reportSent": false,
+  "reportSent": true,
   "pendingReport": "",
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-02",
+      "cycleDay": 1,
+      "status": "ok",
+      "commits": 7
+    }
+  ]
 }
