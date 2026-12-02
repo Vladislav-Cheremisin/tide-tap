@@ -1,0 +1,43 @@
+import '@testing-library/jest-dom/vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import App from './App';
+import { useGameStore } from './game/store';
+
+describe('App', () => {
+  beforeEach(() => {
+    useGameStore.getState().reset();
+  });
+
+  it('shows the start screen with rules', () => {
+    render(<App />);
+    expect(screen.getByText('Волновой Такт')).toBeInTheDocument();
+    expect(screen.getByText(/Тапай, когда волна/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Играть' })).toBeInTheDocument();
+  });
+
+  it('starts when the play button is pressed', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
+    expect(useGameStore.getState().phase).toBe('playing');
+    expect(screen.queryByRole('button', { name: 'Играть' })).toBeNull();
+  });
+
+  it('shows the restart screen when lost', () => {
+    useGameStore.setState({ phase: 'lost', score: 420, bestCombo: 7 });
+    render(<App />);
+    expect(screen.getByText('Волна победила')).toBeInTheDocument();
+    expect(screen.getAllByText('420').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Рестарт' })).toBeInTheDocument();
+  });
+
+  it('tapping during play registers a hit', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
+    const state = useGameStore.getState();
+    const tap = screen.getByTestId('tap');
+    useGameStore.setState({ startedAt: performance.now() - state.waves[0].hitTime });
+    fireEvent.pointerDown(tap);
+    expect(useGameStore.getState().waveIndex).toBe(1);
+  });
+});
