@@ -1,0 +1,132 @@
+import { create } from 'zustand';
+import {
+  buildWaves,
+  intervalFor,
+  isWaveMissed,
+  judgementFor,
+  MAX_TIDE,
+  scoreFor,
+  tideAfter,
+  WAVES_PER_RUN,
+  type Judgement,
+  type Wave,
+} from './logic';
+
+export type Phase = 'ready' | 'playing' | 'won' | 'lost';
+
+export interface LastHit {
+  judgement: Judgement;
+  gained: number;
+}
+
+interface GameState {
+  phase: Phase;
+  waves: Wave[];
+  waveIndex: number;
+  startedAt: number;
+  now: number;
+  score: number;
+  combo: number;
+  bestCombo: number;
+  multiplier: number;
+  tide: number;
+  lastHit: LastHit | null;
+  splashId: number;
+  start: (now: number) => void;
+  reset: () => void;
+  tick: (now: number) => void;
+  tap: (now: number) => void;
+}
+
+const initialState = {
+  phase: 'ready' as Phase,
+  waves: [] as Wave[],
+  waveIndex: 0,
+  startedAt: 0,
+  now: 0,
+  score: 0,
+  combo: 0,
+  bestCombo: 0,
+  multiplier: 1,
+  tide: MAX_TIDE,
+  lastHit: null as LastHit | null,
+  splashId: 0,
+};
+
+function registerMiss(state: GameState): Partial<GameState> {
+  const tide = tideAfter(state.tide, 'miss');
+  const result = scoreFor('miss', state.combo);
+  return {
+    combo: result.combo,
+    multiplier: result.multiplier,
+    tide,
+    lastHit: { judgement: 'miss', gained: 0 },
+    waveIndex: state.waveIndex + 1,
+    phase: tide <= 0 ? 'lost' : state.phase,
+  };
+}
+
+export const useGameStore = create<GameState>((set) => ({
+  ...initialState,
+
+  start: (now) =>
+    set({
+      ...initialState,
+      phase: 'playing',
+      waves: buildWaves(WAVES_PER_RUN),
+      startedAt: now,
+      now,
+    }),
+
+  reset: () => set({ ...initialState }),
+
+  tick: (now) =>
+    set((state) => {
+      if (state.phase !== 'playing') return {};
+      const elapsed = now - state.startedAt;
+      let index = state.waveIndex;
+      let patch: Partial<GameState> = { now };
+      while (
+        index < state.waves.length &&
+        isWaveMissed(state.waves[index].hitTime, elapsed)
+      ) {
+        const next = registerMiss({ ...state, ...patch, waveIndex: index });
+        patch = { ...patch, ...next };
+        index += 1;
+        if (patch.phase === 'lost') break;
+      }
+      if (index >= state.waves.length && patch.phase !== 'lost') {
+        patch.phase = 'won';
+      }
+      return patch;
+    }),
+
+  tap: (now) =>
+    set((state) => {
+      if (state.phase !== 'playing') return {};
+      const wave = state.waves[state.waveIndex];
+      if (!wave) return {};
+      const elapsed = now - state.startedAt;
+      const offset = elapsed - wave.hitTime;
+      const judgement = judgementFor(offset);
+      const result = scoreFor(judgement, state.combo);
+      const tide = tideAfter(state.tide, judgement);
+      const nextIndex = state.waveIndex + 1;
+      const isLast = nextIndex >= state.waves.length;
+      return {
+        score: state.score + result.gained,
+        combo: result.combo,
+        bestCombo: Math.max(state.bestCombo, result.combo),
+        multiplier: result.multiplier,
+        tide,
+        lastHit: { judgement, gained: result.gained },
+        waveIndex: nextIndex,
+        splashId: state.splashId + 1,
+        phase: tide <= 0 ? 'lost' : isLast ? 'won' : state.phase,
+      };
+    }),
+}));
+
+export function currentInterval(state: GameState): number {
+  return intervalFor(state.waveIndex);
+}

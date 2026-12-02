@@ -1,0 +1,71 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { GOOD_WINDOW, MAX_TIDE, WAVES_PER_RUN } from './logic';
+import { useGameStore } from './store';
+
+const get = () => useGameStore.getState();
+
+describe('game store', () => {
+  beforeEach(() => {
+    get().reset();
+  });
+
+  it('starts in ready phase', () => {
+    expect(get().phase).toBe('ready');
+  });
+
+  it('starts a run with full tide and waves', () => {
+    get().start(1000);
+    expect(get().phase).toBe('playing');
+    expect(get().tide).toBe(MAX_TIDE);
+    expect(get().waves).toHaveLength(WAVES_PER_RUN);
+  });
+
+  it('scores a perfect tap at the hit time', () => {
+    get().start(1000);
+    const hitTime = get().waves[0].hitTime;
+    get().tap(1000 + hitTime);
+    expect(get().score).toBe(100);
+    expect(get().combo).toBe(1);
+    expect(get().lastHit?.judgement).toBe('perfect');
+  });
+
+  it('awards good for a slightly late tap', () => {
+    get().start(0);
+    const hitTime = get().waves[0].hitTime;
+    get().tap(hitTime + GOOD_WINDOW);
+    expect(get().lastHit?.judgement).toBe('good');
+  });
+
+  it('misses auto-drain tide and advance waves', () => {
+    get().start(0);
+    const hitTime = get().waves[0].hitTime;
+    get().tick(hitTime + GOOD_WINDOW + 1);
+    expect(get().waveIndex).toBe(1);
+    expect(get().tide).toBeLessThan(MAX_TIDE);
+    expect(get().lastHit?.judgement).toBe('miss');
+  });
+
+  it('loses when tide reaches zero', () => {
+    get().start(0);
+    for (let i = 0; i < WAVES_PER_RUN; i += 1) {
+      get().tick(get().waves[i].hitTime + GOOD_WINDOW + 1);
+    }
+    expect(get().phase).toBe('lost');
+  });
+
+  it('wins after clearing every wave', () => {
+    get().start(0);
+    for (let i = 0; i < WAVES_PER_RUN; i += 1) {
+      get().tap(get().startedAt + get().waves[i].hitTime);
+    }
+    expect(get().phase).toBe('won');
+    expect(get().bestCombo).toBe(WAVES_PER_RUN);
+  });
+
+  it('reset returns to ready', () => {
+    get().start(0);
+    get().reset();
+    expect(get().phase).toBe('ready');
+    expect(get().score).toBe(0);
+  });
+});
