@@ -17,7 +17,7 @@ export const RHYTHM: RhythmConfig = {
   baseInterval: 1400,
   minInterval: 520,
   speedUp: 0.92,
-  firstDelay: 900,
+  firstDelay: 1800,
 };
 
 /** Windows (ms) around the hit time that count as a successful tap. */
@@ -63,16 +63,18 @@ export interface ComboResult {
   combo: number;
   multiplier: number;
   gained: number;
+  label: string;
 }
 
 export function scoreFor(judgement: Judgement, comboBefore: number): ComboResult {
   if (judgement === 'miss') {
-    return { combo: 0, multiplier: 1, gained: 0 };
+    return { combo: 0, multiplier: 1, gained: 0, label: 'Промах' };
   }
   const combo = comboBefore + 1;
   const multiplier = 1 + Math.floor(comboBefore / 5);
   const base = judgement === 'perfect' ? 100 : 50;
-  return { combo, multiplier, gained: base * multiplier };
+  const label = judgement === 'perfect' ? 'Идеально!' : 'Хорошо';
+  return { combo, multiplier, gained: base * multiplier, label };
 }
 
 /** Tide strip health: perfect holds, good chips a little, miss eats more. */

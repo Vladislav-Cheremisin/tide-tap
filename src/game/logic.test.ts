@@ -68,7 +68,12 @@ describe('isWaveMissed', () => {
 
 describe('scoreFor', () => {
   it('builds combo and multiplier', () => {
-    expect(scoreFor('perfect', 0)).toEqual({ combo: 1, multiplier: 1, gained: 100 });
+    expect(scoreFor('perfect', 0)).toEqual({
+      combo: 1,
+      multiplier: 1,
+      gained: 100,
+      label: 'Идеально!',
+    });
     expect(scoreFor('good', 0).gained).toBe(50);
     const atFive = scoreFor('perfect', 5);
     expect(atFive.multiplier).toBe(2);
@@ -76,7 +81,12 @@ describe('scoreFor', () => {
   });
 
   it('resets combo on miss', () => {
-    expect(scoreFor('miss', 9)).toEqual({ combo: 0, multiplier: 1, gained: 0 });
+    expect(scoreFor('miss', 9)).toEqual({
+      combo: 0,
+      multiplier: 1,
+      gained: 0,
+      label: 'Промах',
+    });
   });
 });
 
