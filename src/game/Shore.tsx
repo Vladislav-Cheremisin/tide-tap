@@ -1,5 +1,5 @@
 import { intervalFor, MAX_TIDE, waveProgress } from './logic';
-import { useGameStore } from './store';
+import { isHitFresh, useGameStore } from './store';
 
 export function Shore() {
   const phase = useGameStore((s) => s.phase);
@@ -9,6 +9,7 @@ export function Shore() {
   const now = useGameStore((s) => s.now);
   const tide = useGameStore((s) => s.tide);
   const lastHit = useGameStore((s) => s.lastHit);
+  const hitFresh = useGameStore(isHitFresh);
 
   const activeWave = phase === 'playing' ? waves[waveIndex] : undefined;
   const interval = intervalFor(waveIndex);
@@ -18,7 +19,7 @@ export function Shore() {
       ? waveProgress(activeWave.hitTime, elapsed, interval)
       : 0;
 
-  const splash = lastHit && lastHit.judgement !== 'miss' ? lastHit.judgement : null;
+  const flash = lastHit && hitFresh ? lastHit : null;
   const tideRatio = tide / MAX_TIDE;
 
   return (
@@ -38,11 +39,14 @@ export function Shore() {
         <div className="wave-crest" />
       </div>
 
-      {splash && (
-        <div key={`${waveIndex}-${splash}`} className={`splash splash--${splash}`}>
-          <span>
-            {splash === 'perfect' ? 'ИДЕАЛЬНО' : 'ХОРОШО'}
-          </span>
+      {flash && (
+        <div
+          key={`${waveIndex}-${lastHit?.at}`}
+          className={`hit hit--${flash.judgement}`}
+          data-testid="hit-flash"
+        >
+          <span className="hit__label">{flash.label}</span>
+          {flash.gained > 0 && <span className="hit__score">+{flash.gained}</span>}
         </div>
       )}
 
@@ -52,6 +56,7 @@ export function Shore() {
           style={{ width: `${Math.max(0, tideRatio) * 100}%` }}
         />
         <div className="shore-line" />
+        <span className="shore-label">Линия прибоя</span>
       </div>
     </div>
   );

@@ -35,6 +35,7 @@ export function TapButton() {
     >
       <span className="tap__ring" />
       <span className="tap__label">ТАП</span>
+      <span className="tap__hint">в такт</span>
     </button>
   );
 }
