@@ -16,8 +16,11 @@ export function Overlay() {
         <div className="panel">
           <h1 className="panel__title">Волновой Такт</h1>
           <p className="panel__text">
-            Тапай, когда волна касается линии прибоя. Точные попадания копят
-            комбо, промахи смывают полосу прибоя.
+            Тапай, когда волна касается полосатой линии прибоя. Очки — сразу
+            за попадание: чем ближе к линии, тем больше.
+          </p>
+          <p className="panel__text panel__text--hint">
+            Песочная полоса сверху — запас берега. Промахи её смывают.
           </p>
           <button type="button" className="btn" onClick={begin}>
             Играть

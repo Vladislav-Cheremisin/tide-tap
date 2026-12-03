@@ -40,4 +40,21 @@ describe('App', () => {
     fireEvent.pointerDown(tap);
     expect(useGameStore.getState().waveIndex).toBe(1);
   });
+
+  it('shows the score popup right after a hit', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
+    const state = useGameStore.getState();
+    const hitTime = state.waves[0].hitTime;
+    useGameStore.setState({ startedAt: 0, now: hitTime });
+    const now = performance.now;
+    performance.now = () => hitTime;
+    try {
+      fireEvent.pointerDown(screen.getByTestId('tap'));
+    } finally {
+      performance.now = now;
+    }
+    expect(screen.getByTestId('hit-flash')).toHaveTextContent('+100');
+    expect(screen.getByTestId('score')).toHaveTextContent('100');
+  });
 });
