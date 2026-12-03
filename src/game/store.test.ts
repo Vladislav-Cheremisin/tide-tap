@@ -29,6 +29,17 @@ describe('game store', () => {
     expect(get().lastHit?.judgement).toBe('perfect');
   });
 
+  it('reports gained points immediately on tap', () => {
+    get().start(0);
+    get().tap(get().waves[0].hitTime);
+    expect(get().lastHit).toMatchObject({ judgement: 'perfect', gained: 100 });
+  });
+
+  it('gives the player a beat before the first wave', () => {
+    get().start(0);
+    expect(get().waves[0].hitTime).toBeGreaterThanOrEqual(1500);
+  });
+
   it('awards good for a slightly late tap', () => {
     get().start(0);
     const hitTime = get().waves[0].hitTime;

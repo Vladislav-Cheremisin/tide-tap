@@ -17,6 +17,9 @@ export type Phase = 'ready' | 'playing' | 'won' | 'lost';
 export interface LastHit {
   judgement: Judgement;
   gained: number;
+  label: string;
+  /** Elapsed time (ms since run start) when the tap landed. */
+  at: number;
 }
 
 interface GameState {
@@ -60,7 +63,7 @@ function registerMiss(state: GameState): Partial<GameState> {
     combo: result.combo,
     multiplier: result.multiplier,
     tide,
-    lastHit: { judgement: 'miss', gained: 0 },
+    lastHit: { judgement: 'miss', gained: 0, label: result.label, at: state.waves[state.waveIndex]?.hitTime ?? 0 },
     waveIndex: state.waveIndex + 1,
     phase: tide <= 0 ? 'lost' : state.phase,
   };
@@ -119,7 +122,7 @@ export const useGameStore = create<GameState>((set) => ({
         bestCombo: Math.max(state.bestCombo, result.combo),
         multiplier: result.multiplier,
         tide,
-        lastHit: { judgement, gained: result.gained },
+        lastHit: { judgement, gained: result.gained, label: result.label, at: elapsed },
         waveIndex: nextIndex,
         splashId: state.splashId + 1,
         phase: tide <= 0 ? 'lost' : isLast ? 'won' : state.phase,
@@ -129,4 +132,12 @@ export const useGameStore = create<GameState>((set) => ({
 
 export function currentInterval(state: GameState): number {
   return intervalFor(state.waveIndex);
+}
+
+/** How long (ms) the tap flash and score popup stay visible. */
+export const HIT_FLASH_MS = 550;
+
+/** True while the last tap should still be shown to the player. */
+export function isHitFresh(state: GameState): boolean {
+  return !!state.lastHit && state.now - state.startedAt - state.lastHit.at < HIT_FLASH_MS;
 }
