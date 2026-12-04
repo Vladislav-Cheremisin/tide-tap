@@ -140,6 +140,13 @@ export function tideAfter(current: number, judgement: Judgement): number {
 /** Waves needed to clear one run. */
 export const WAVES_PER_RUN = 32;
 
+/** 0..1 speed ramp factor: 0 at natural interval, 1 at minimum interval. */
+export function tempoFor(index: number, config: RhythmConfig = RHYTHM): number {
+  const span = config.baseInterval - config.minInterval;
+  if (span <= 0) return 1;
+  return Math.min(1, Math.max(0, (config.baseInterval - intervalFor(index, config)) / span));
+}
+
 /** 0..1 intensity of the speed ramp, used for visuals. */
 export function intensityFor(index: number, count: number = WAVES_PER_RUN): number {
   if (count <= 1) return 0;

@@ -13,6 +13,7 @@ import {
   scoreFor,
   stageFor,
   windowsFor,
+  tempoFor,
   tideAfter,
   waveProgress,
 } from './logic';
@@ -133,6 +134,14 @@ describe('tideAfter', () => {
 
   it('never goes below zero', () => {
     expect(tideAfter(5, 'miss')).toBe(0);
+  });
+});
+
+describe('tempoFor', () => {
+  it('rises from 0 up to 1 across the run', () => {
+    expect(tempoFor(0)).toBe(0);
+    expect(tempoFor(5)).toBeGreaterThan(tempoFor(0));
+    expect(tempoFor(999)).toBe(1);
   });
 });
 
