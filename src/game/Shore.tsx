@@ -38,7 +38,7 @@ export function Shore() {
         data-testid="wave"
         data-progress={progress.toFixed(3)}
         style={{
-          transform: `translateY(${(1 - progress) * 100}%)`,
+          top: `${progress * 100}%`,
           opacity: phase === 'playing' ? 1 : 0,
         }}
       >

@@ -84,11 +84,14 @@
 
 .wave {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  height: 32%;
+  margin-top: -32%;
   background: linear-gradient(180deg, var(--sea) 0%, var(--sea-deep) 100%);
   border-bottom-left-radius: 40% 18px;
   border-bottom-right-radius: 40% 18px;
-  will-change: transform;
+  will-change: top;
   filter: saturate(calc(1 + var(--tempo, 0) * 0.7))
     brightness(calc(1 - var(--tempo, 0) * 0.12));
 }
@@ -100,7 +103,7 @@
   bottom: -1px;
   height: 22px;
   background: radial-gradient(
-    ellipse at 50% 0,
+    ellipse at 50% 100%,
     rgba(255, 255, 255, 0.9),
     transparent 70%
   );
