@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
 import { useGameStore } from './game/store';
@@ -21,6 +21,16 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
     expect(useGameStore.getState().phase).toBe('playing');
     expect(screen.queryByRole('button', { name: 'Играть' })).toBeNull();
+  });
+
+  it('shows the current difficulty stage in the HUD', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
+    expect(screen.getByTestId('stage')).toHaveTextContent('Прилив');
+    act(() => {
+      useGameStore.setState({ waveIndex: 16 });
+    });
+    expect(screen.getByTestId('stage')).toHaveTextContent('Зыбь');
   });
 
   it('shows the restart screen when lost', () => {
