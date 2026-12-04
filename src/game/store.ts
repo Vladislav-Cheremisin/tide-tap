@@ -3,12 +3,14 @@ import {
   buildWaves,
   intervalFor,
   isWaveMissed,
-  judgementFor,
+  judgementForWave,
+  stageFor,
   MAX_TIDE,
   scoreFor,
   tideAfter,
   WAVES_PER_RUN,
   type Judgement,
+  type RhythmStage,
   type Wave,
 } from './logic';
 
@@ -63,7 +65,12 @@ function registerMiss(state: GameState): Partial<GameState> {
     combo: result.combo,
     multiplier: result.multiplier,
     tide,
-    lastHit: { judgement: 'miss', gained: 0, label: result.label, at: state.waves[state.waveIndex]?.hitTime ?? 0 },
+      lastHit: {
+      judgement: 'miss',
+      gained: 0,
+      label: result.label,
+      at: state.waves[state.waveIndex]?.hitTime ?? 0,
+    },
     waveIndex: state.waveIndex + 1,
     phase: tide <= 0 ? 'lost' : state.phase,
   };
@@ -91,7 +98,7 @@ export const useGameStore = create<GameState>((set) => ({
       let patch: Partial<GameState> = { now };
       while (
         index < state.waves.length &&
-        isWaveMissed(state.waves[index].hitTime, elapsed)
+        isWaveMissed(state.waves[index].hitTime, elapsed, index)
       ) {
         const next = registerMiss({ ...state, ...patch, waveIndex: index });
         patch = { ...patch, ...next };
@@ -111,7 +118,7 @@ export const useGameStore = create<GameState>((set) => ({
       if (!wave) return {};
       const elapsed = now - state.startedAt;
       const offset = elapsed - wave.hitTime;
-      const judgement = judgementFor(offset);
+      const judgement = judgementForWave(offset, state.waveIndex);
       const result = scoreFor(judgement, state.combo);
       const tide = tideAfter(state.tide, judgement);
       const nextIndex = state.waveIndex + 1;
@@ -132,6 +139,11 @@ export const useGameStore = create<GameState>((set) => ({
 
 export function currentInterval(state: GameState): number {
   return intervalFor(state.waveIndex);
+}
+
+/** Difficulty stage of the wave the player is currently facing. */
+export function currentStage(state: GameState): RhythmStage {
+  return stageFor(state.waveIndex);
 }
 
 /** How long (ms) the tap flash and score popup stay visible. */

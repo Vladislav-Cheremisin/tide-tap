@@ -11,6 +11,10 @@ export interface RhythmConfig {
   minInterval: number;
   speedUp: number;
   firstDelay: number;
+  /** Number of waves in one difficulty stage. */
+  stageEvery: number;
+  /** Interval multiplier applied when entering each new stage. */
+  stageBoost: number;
 }
 
 export const RHYTHM: RhythmConfig = {
@@ -18,21 +22,66 @@ export const RHYTHM: RhythmConfig = {
   minInterval: 520,
   speedUp: 0.92,
   firstDelay: 1800,
+  stageEvery: 8,
+  stageBoost: 0.88,
 };
+
+/** A named difficulty step; later stages tighten the interval and the windows. */
+export interface RhythmStage {
+  index: number;
+  name: string;
+  /** Extra speed factor applied to the interval at this stage. */
+  tempo: number;
+  /** Multiplier for the perfect and good timing windows at this stage. */
+  windowScale: number;
+}
+
+const STAGE_NAMES = ['Прилив', 'Отлив', 'Зыбь', 'Шторм'];
+
+export function stageFor(index: number, config: RhythmConfig = RHYTHM): RhythmStage {
+  const stageIndex = Math.max(0, Math.floor(index / config.stageEvery));
+  return {
+    index: stageIndex,
+    name: STAGE_NAMES[Math.min(stageIndex, STAGE_NAMES.length - 1)],
+    tempo: Math.pow(config.stageBoost, stageIndex),
+    windowScale: Math.max(0.6, Math.pow(0.94, stageIndex)),
+  };
+}
+
+/** Timing windows (ms) around the hit time that count as a successful tap. */
+export function windowsFor(index: number, config: RhythmConfig = RHYTHM): {
+  perfect: number;
+  good: number;
+} {
+  const scale = stageFor(index, config).windowScale;
+  return {
+    perfect: Math.round(PERFECT_WINDOW * scale),
+    good: Math.round(GOOD_WINDOW * scale),
+  };
+}
 
 /** Windows (ms) around the hit time that count as a successful tap. */
 export const PERFECT_WINDOW = 90;
 export const GOOD_WINDOW = 220;
 
 export function judgementFor(offsetMs: number): Judgement {
+  return judgementForWave(offsetMs, 0);
+}
+
+/** Judgement using the tightened windows of the given wave's stage. */
+export function judgementForWave(offsetMs: number, index: number): Judgement {
   const abs = Math.abs(offsetMs);
-  if (abs <= PERFECT_WINDOW) return 'perfect';
-  if (abs <= GOOD_WINDOW) return 'good';
+  const windows = windowsFor(index);
+  if (abs <= windows.perfect) return 'perfect';
+  if (abs <= windows.good) return 'good';
   return 'miss';
 }
 
 export function intervalFor(index: number, config: RhythmConfig = RHYTHM): number {
-  const interval = config.baseInterval * Math.pow(config.speedUp, index);
+  const interval =
+    config.baseInterval *
+    Math.pow(config.speedUp, index) *
+    stageFor(index, config).tempo;
   return Math.max(config.minInterval, Math.round(interval));
 }
 
@@ -55,8 +104,8 @@ export function waveProgress(hitTime: number, nowMs: number, interval: number): 
 }
 
 /** Does the wave at `nowMs` count as already lost (passed the good window)? */
-export function isWaveMissed(hitTime: number, nowMs: number): boolean {
-  return nowMs > hitTime + GOOD_WINDOW;
+export function isWaveMissed(hitTime: number, nowMs: number, index = 0): boolean {
+  return nowMs > hitTime + windowsFor(index).good;
 }
 
 export interface ComboResult {
