@@ -44,6 +44,14 @@
   line-height: 1.1;
 }
 
+.hud__stage {
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--coral);
+  white-space: nowrap;
+}
+
 .hud__value em {
   font-style: normal;
   color: var(--coral);

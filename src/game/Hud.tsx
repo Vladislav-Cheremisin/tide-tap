@@ -1,4 +1,4 @@
-import { WAVES_PER_RUN } from './logic';
+import { stageFor, WAVES_PER_RUN } from './logic';
 import { useGameStore } from './store';
 
 export function Hud() {
@@ -6,6 +6,7 @@ export function Hud() {
   const combo = useGameStore((s) => s.combo);
   const multiplier = useGameStore((s) => s.multiplier);
   const waveIndex = useGameStore((s) => s.waveIndex);
+  const stage = stageFor(waveIndex);
 
   return (
     <div className="hud">
@@ -19,6 +20,9 @@ export function Hud() {
         <span className="hud__label">Волна</span>
         <span className="hud__value">
           {Math.min(waveIndex, WAVES_PER_RUN)}/{WAVES_PER_RUN}
+        </span>
+        <span className="hud__stage" data-testid="stage">
+          {stage.name} · темп {Math.round(stage.tempo * 100)}%
         </span>
       </div>
       <div className="hud__stat">
