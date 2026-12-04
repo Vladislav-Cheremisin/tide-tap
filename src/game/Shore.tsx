@@ -1,4 +1,4 @@
-import { intervalFor, MAX_TIDE, waveProgress } from './logic';
+import { intervalFor, MAX_TIDE, tempoFor, waveProgress } from './logic';
 import { isHitFresh, useGameStore } from './store';
 
 export function Shore() {
@@ -21,9 +21,15 @@ export function Shore() {
 
   const flash = lastHit && hitFresh ? lastHit : null;
   const tideRatio = tide / MAX_TIDE;
+  const tempo = tempoFor(waveIndex);
 
   return (
-    <div className="shore" data-testid="shore">
+    <div
+      className="shore"
+      data-testid="shore"
+      data-tempo={tempo.toFixed(3)}
+      style={{ '--tempo': tempo } as React.CSSProperties}
+    >
       <div className="sky" />
       <div className="sun" />
 

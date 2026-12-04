@@ -72,6 +72,7 @@
 
 .sun {
   position: absolute;
+  transform: scale(calc(1 + var(--tempo, 0) * 0.25));
   top: 12%;
   right: 14%;
   width: 72px;
@@ -88,6 +89,8 @@
   border-bottom-left-radius: 40% 18px;
   border-bottom-right-radius: 40% 18px;
   will-change: transform;
+  filter: saturate(calc(1 + var(--tempo, 0) * 0.7))
+    brightness(calc(1 - var(--tempo, 0) * 0.12));
 }
 
 .wave-crest {
