@@ -96,11 +96,19 @@ export function buildWaves(count: number, config: RhythmConfig = RHYTHM): Wave[]
   return waves;
 }
 
-/** Progress 0..1 of a wave approaching the shore line at `nowMs`. */
+/**
+ * Progress 0..1 of a wave travelling from the sun at the top down to the shore
+ * line at `nowMs`. 0 = just spawned at the top edge, 1 = reached the line.
+ */
 export function waveProgress(hitTime: number, nowMs: number, interval: number): number {
   if (interval <= 0) return 0;
-  const progress = 1 - (hitTime - nowMs) / interval;
+  const progress = (nowMs - (hitTime - interval)) / interval;
   return Math.min(1, Math.max(0, progress));
+}
+
+/** Spawn lead time (ms) before the hit time a wave needs to reach the line. */
+export function spawnLead(index: number, config: RhythmConfig = RHYTHM): number {
+  return intervalFor(index, config);
 }
 
 /** Does the wave at `nowMs` count as already lost (passed the good window)? */
