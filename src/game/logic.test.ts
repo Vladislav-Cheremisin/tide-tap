@@ -93,6 +93,34 @@ describe('waveProgress', () => {
   });
 });
 
+describe('wave crossing the shore line', () => {
+  it('reaches the line exactly at the hit time', () => {
+    const hitTime = 1000;
+    const interval = 500;
+    expect(waveProgress(hitTime, hitTime, interval)).toBe(1);
+    expect(waveProgress(hitTime, hitTime - interval, interval)).toBe(0);
+    expect(waveProgress(hitTime, hitTime - interval / 2, interval)).toBeCloseTo(0.5);
+  });
+
+  it('counts a hit only inside the tolerance window, a miss outside', () => {
+    const hitTime = 1000;
+    const interval = 500;
+    const window = windowsFor(0).good;
+
+    const inside = waveProgress(hitTime, hitTime + window, interval);
+    const justInside = waveProgress(hitTime, hitTime - window, interval);
+    const outside = waveProgress(hitTime, hitTime + window + 1, interval);
+
+    expect(inside).toBe(1);
+    expect(justInside).toBeLessThan(1);
+    expect(judgementForWave(window, 0)).not.toBe('miss');
+    expect(judgementForWave(-window, 0)).not.toBe('miss');
+    expect(judgementForWave(window + 1, 0)).toBe('miss');
+    expect(judgementForWave(-(window + 1), 0)).toBe('miss');
+    expect(outside).toBe(1);
+  });
+});
+
 describe('isWaveMissed', () => {
   it('misses only after the good window', () => {
     expect(isWaveMissed(1000, 1000 + GOOD_WINDOW)).toBe(false);

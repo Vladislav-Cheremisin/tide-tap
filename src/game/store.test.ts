@@ -29,6 +29,15 @@ describe('game store', () => {
     expect(get().lastHit?.judgement).toBe('perfect');
   });
 
+  it('awards points inside the window and none outside', () => {
+    get().start(0);
+    const hitTime = get().waves[0].hitTime;
+    get().tap(hitTime + GOOD_WINDOW + 1);
+    expect(get().score).toBe(0);
+    expect(get().lastHit?.judgement).toBe('miss');
+    expect(get().combo).toBe(0);
+  });
+
   it('reports gained points immediately on tap', () => {
     get().start(0);
     get().tap(get().waves[0].hitTime);

@@ -12,7 +12,7 @@ describe('App', () => {
   it('shows the start screen with rules', () => {
     render(<App />);
     expect(screen.getByText('Волновой Такт')).toBeInTheDocument();
-    expect(screen.getByText(/Тапай, когда волна/)).toBeInTheDocument();
+    expect(screen.getByText(/Тапни, когда волна коснётся линии/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Играть' })).toBeInTheDocument();
   });
 
