@@ -6,10 +6,13 @@ import {
   intervalFor,
   isWaveMissed,
   judgementFor,
+  judgementForWave,
   MAX_TIDE,
   PERFECT_WINDOW,
   RHYTHM,
   scoreFor,
+  stageFor,
+  windowsFor,
   tideAfter,
   waveProgress,
 } from './logic';
@@ -47,6 +50,36 @@ describe('buildWaves', () => {
     const firstGap = waves[1].hitTime - waves[0].hitTime;
     const secondGap = waves[2].hitTime - waves[1].hitTime;
     expect(secondGap).toBeLessThan(firstGap);
+  });
+});
+
+describe('stageFor', () => {
+  it('groups waves into named stages that get faster', () => {
+    expect(stageFor(0).name).toBe('Прилив');
+    expect(stageFor(RHYTHM.stageEvery).index).toBe(1);
+    expect(stageFor(RHYTHM.stageEvery).tempo).toBeLessThan(stageFor(0).tempo);
+  });
+
+  it('clamps to the last stage name', () => {
+    expect(stageFor(9999).name).toBe('Шторм');
+  });
+});
+
+describe('windowsFor', () => {
+  it('tightens timing windows as stages progress', () => {
+    const early = windowsFor(0);
+    const late = windowsFor(RHYTHM.stageEvery * 2);
+    expect(early.perfect).toBe(PERFECT_WINDOW);
+    expect(late.perfect).toBeLessThan(early.perfect);
+    expect(late.good).toBeLessThan(early.good);
+  });
+});
+
+describe('judgementForWave', () => {
+  it('rejects a tap that would be good in the first stage', () => {
+    const offset = GOOD_WINDOW - 5;
+    expect(judgementForWave(offset, 0)).toBe('good');
+    expect(judgementForWave(offset, RHYTHM.stageEvery * 2)).toBe('miss');
   });
 });
 
