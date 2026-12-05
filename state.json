@@ -15,14 +15,10 @@
     "Полировка: темы прибоя, частицы брызг и финальный баланс сложности"
   ],
   "createdAt": "2026-12-02",
-<<<<<<< Updated upstream
-  "lastRunDate": "2026-12-05",
-=======
   "lastRunDate": "",
->>>>>>> Stashed changes
   "attempts": {
-    "date": "2026-12-05",
-    "count": 1
+    "date": "",
+    "count": 0
   },
   "reportSent": true,
   "pendingReport": "",
