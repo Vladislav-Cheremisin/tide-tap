@@ -44,6 +44,16 @@ describe('game store', () => {
     expect(get().lastHit).toMatchObject({ judgement: 'perfect', gained: 100 });
   });
 
+  it('carries the multiplier into the last hit and bumps the splash', () => {
+    get().start(0);
+    for (let i = 0; i < 6; i += 1) {
+      get().tap(get().startedAt + get().waves[i].hitTime);
+    }
+    expect(get().lastHit?.multiplier).toBe(2);
+    expect(get().lastHit?.gained).toBe(200);
+    expect(get().splashId).toBe(6);
+  });
+
   it('gives the player a beat before the first wave', () => {
     get().start(0);
     expect(get().waves[0].hitTime).toBeGreaterThanOrEqual(1500);

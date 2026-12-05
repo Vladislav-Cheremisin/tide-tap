@@ -66,5 +66,22 @@ describe('App', () => {
     }
     expect(screen.getByTestId('hit-flash')).toHaveTextContent('+100');
     expect(screen.getByTestId('score')).toHaveTextContent('100');
+    expect(screen.getByTestId('splash')).toBeInTheDocument();
+  });
+
+  it('shows the multiplier in the hit popup once it climbs', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
+    const state = useGameStore.getState();
+    const now = performance.now;
+    try {
+      for (let i = 0; i < 6; i += 1) {
+        performance.now = () => state.startedAt + state.waves[i].hitTime;
+        fireEvent.pointerDown(screen.getByTestId('tap'));
+      }
+    } finally {
+      performance.now = now;
+    }
+    expect(screen.getByTestId('hit-flash')).toHaveTextContent('x2');
   });
 });

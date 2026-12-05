@@ -142,6 +142,14 @@ describe('scoreFor', () => {
     expect(atFive.gained).toBe(200);
   });
 
+  it('grows the multiplier every five combo steps', () => {
+    expect(scoreFor('perfect', 4).multiplier).toBe(1);
+    expect(scoreFor('perfect', 5).multiplier).toBe(2);
+    expect(scoreFor('perfect', 9).multiplier).toBe(2);
+    expect(scoreFor('perfect', 10).multiplier).toBe(3);
+    expect(scoreFor('good', 10).gained).toBe(50 * 3);
+  });
+
   it('resets combo on miss', () => {
     expect(scoreFor('miss', 9)).toEqual({
       combo: 0,
