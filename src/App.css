@@ -92,8 +92,8 @@
   border-bottom-left-radius: 40% 18px;
   border-bottom-right-radius: 40% 18px;
   will-change: top;
-  filter: saturate(calc(1 + var(--tempo, 0) * 0.7))
-    brightness(calc(1 - var(--tempo, 0) * 0.12));
+  filter: saturate(calc(1 + var(--tempo, 0) * 0.9))
+    brightness(calc(1 + var(--tempo, 0) * 0.1));
 }
 
 .wave-crest {

@@ -1,4 +1,4 @@
-import { intervalFor, MAX_TIDE, tempoFor, waveProgress } from './logic';
+import { intervalFor, MAX_TIDE, speedFor, waveProgress } from './logic';
 import { Splash } from './Splash';
 import { isHitFresh, useGameStore } from './store';
 
@@ -22,7 +22,7 @@ export function Shore() {
 
   const flash = lastHit && hitFresh ? lastHit : null;
   const tideRatio = tide / MAX_TIDE;
-  const tempo = tempoFor(waveIndex);
+  const tempo = speedFor(waveIndex) - 1;
 
   return (
     <div

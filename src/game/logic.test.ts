@@ -11,6 +11,7 @@ import {
   PERFECT_WINDOW,
   RHYTHM,
   scoreFor,
+  speedFor,
   stageFor,
   windowsFor,
   tempoFor,
@@ -178,6 +179,16 @@ describe('tempoFor', () => {
     expect(tempoFor(0)).toBe(0);
     expect(tempoFor(5)).toBeGreaterThan(tempoFor(0));
     expect(tempoFor(999)).toBe(1);
+  });
+});
+
+describe('speedFor', () => {
+  it('starts at 100% and grows above it on later waves', () => {
+    expect(speedFor(0)).toBe(1);
+    expect(speedFor(RHYTHM.stageEvery * 3)).toBeGreaterThan(speedFor(0));
+    expect(speedFor(RHYTHM.stageEvery * 3)).toBeGreaterThan(
+      speedFor(RHYTHM.stageEvery),
+    );
   });
 });
 

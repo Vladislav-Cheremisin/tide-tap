@@ -155,6 +155,11 @@ export function tempoFor(index: number, config: RhythmConfig = RHYTHM): number {
   return Math.min(1, Math.max(0, (config.baseInterval - intervalFor(index, config)) / span));
 }
 
+/** Real speed relative to the start: 1 (100%) at the natural interval, above 1 as it accelerates. */
+export function speedFor(index: number, config: RhythmConfig = RHYTHM): number {
+  return config.baseInterval / intervalFor(index, config);
+}
+
 /** 0..1 intensity of the speed ramp, used for visuals. */
 export function intensityFor(index: number, count: number = WAVES_PER_RUN): number {
   if (count <= 1) return 0;

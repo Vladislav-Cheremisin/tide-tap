@@ -33,6 +33,18 @@ describe('App', () => {
     expect(screen.getByTestId('stage')).toHaveTextContent('Зыбь');
   });
 
+  it('shows the tempo growing above 100% on later waves', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
+    expect(screen.getByTestId('stage')).toHaveTextContent('темп 100%');
+    act(() => {
+      useGameStore.setState({ waveIndex: 16 });
+    });
+    const text = screen.getByTestId('stage').textContent ?? '';
+    const percent = Number(text.match(/темп (\d+)%/)?.[1]);
+    expect(percent).toBeGreaterThan(100);
+  });
+
   it('shows the restart screen when lost', () => {
     useGameStore.setState({ phase: 'lost', score: 420, bestCombo: 7 });
     render(<App />);
