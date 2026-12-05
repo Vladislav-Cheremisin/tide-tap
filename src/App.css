@@ -400,6 +400,21 @@
   color: var(--coral);
 }
 
+.panel__best {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #2a5a6e;
+  opacity: 0.85;
+}
+
+.panel__record {
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--coral);
+}
+
 .btn {
   width: 100%;
   padding: 14px;

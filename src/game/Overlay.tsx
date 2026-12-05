@@ -4,11 +4,23 @@ export function Overlay() {
   const phase = useGameStore((s) => s.phase);
   const score = useGameStore((s) => s.score);
   const bestCombo = useGameStore((s) => s.bestCombo);
+  const bestScore = useGameStore((s) => s.bestScore);
+  const newRecord = useGameStore((s) => s.newRecord);
   const start = useGameStore((s) => s.start);
 
   if (phase === 'playing') return null;
 
   const begin = () => start(performance.now());
+  const record =
+    newRecord && score > 0 ? (
+      <p className="panel__record" data-testid="record">
+        Новый рекорд!
+      </p>
+    ) : (
+      <p className="panel__best" data-testid="best-score">
+        Рекорд: {bestScore}
+      </p>
+    );
 
   return (
     <div className="overlay" data-testid="overlay" data-phase={phase}>
@@ -37,6 +49,7 @@ export function Overlay() {
             Очки: <strong>{score}</strong>
           </p>
           <p className="panel__text">Лучшее комбо: {bestCombo}</p>
+          {record}
           <button type="button" className="btn" onClick={begin}>
             Ещё раз
           </button>
@@ -50,6 +63,7 @@ export function Overlay() {
             Очки: <strong>{score}</strong>
           </p>
           <p className="panel__text">Лучшее комбо: {bestCombo}</p>
+          {record}
           <button type="button" className="btn" onClick={begin}>
             Рестарт
           </button>

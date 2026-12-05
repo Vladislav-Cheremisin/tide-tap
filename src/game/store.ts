@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { loadBestScore, saveBestScore } from './bestScore';
 import {
   buildWaves,
   intervalFor,
@@ -34,6 +35,8 @@ interface GameState {
   score: number;
   combo: number;
   bestCombo: number;
+  bestScore: number;
+  newRecord: boolean;
   multiplier: number;
   tide: number;
   lastHit: LastHit | null;
@@ -53,6 +56,8 @@ const initialState = {
   score: 0,
   combo: 0,
   bestCombo: 0,
+  bestScore: 0,
+  newRecord: false,
   multiplier: 1,
   tide: MAX_TIDE,
   lastHit: null as LastHit | null,
@@ -78,19 +83,30 @@ function registerMiss(state: GameState): Partial<GameState> {
   };
 }
 
+/** Records the finished run's score as the personal best when it beats the old one. */
+function concludeRun(state: GameState): Partial<GameState> {
+  if (state.score > state.bestScore) {
+    saveBestScore(state.score);
+    return { bestScore: state.score, newRecord: true };
+  }
+  return { newRecord: false };
+}
+
 export const useGameStore = create<GameState>((set) => ({
   ...initialState,
+  bestScore: loadBestScore(),
 
   start: (now) =>
-    set({
+    set((state) => ({
       ...initialState,
+      bestScore: state.bestScore,
       phase: 'playing',
       waves: buildWaves(WAVES_PER_RUN),
       startedAt: now,
       now,
-    }),
+    })),
 
-  reset: () => set({ ...initialState }),
+  reset: () => set((state) => ({ ...initialState, bestScore: state.bestScore })),
 
   tick: (now) =>
     set((state) => {
@@ -110,6 +126,9 @@ export const useGameStore = create<GameState>((set) => ({
       if (index >= state.waves.length && patch.phase !== 'lost') {
         patch.phase = 'won';
       }
+      if (patch.phase === 'won' || patch.phase === 'lost') {
+        patch = { ...patch, ...concludeRun({ ...state, ...patch }) };
+      }
       return patch;
     }),
 
@@ -125,7 +144,8 @@ export const useGameStore = create<GameState>((set) => ({
       const tide = tideAfter(state.tide, judgement);
       const nextIndex = state.waveIndex + 1;
       const isLast = nextIndex >= state.waves.length;
-      return {
+      const nextPhase: Phase = tide <= 0 ? 'lost' : isLast ? 'won' : state.phase;
+      const patch: Partial<GameState> = {
         score: state.score + result.gained,
         combo: result.combo,
         bestCombo: Math.max(state.bestCombo, result.combo),
@@ -140,8 +160,12 @@ export const useGameStore = create<GameState>((set) => ({
         },
         waveIndex: nextIndex,
         splashId: state.splashId + 1,
-        phase: tide <= 0 ? 'lost' : isLast ? 'won' : state.phase,
+        phase: nextPhase,
       };
+      if (nextPhase === 'won' || nextPhase === 'lost') {
+        return { ...patch, ...concludeRun({ ...state, ...patch }) };
+      }
+      return patch;
     }),
 }));
 

@@ -160,6 +160,16 @@ export function speedFor(index: number, config: RhythmConfig = RHYTHM): number {
   return config.baseInterval / intervalFor(index, config);
 }
 
+/** Key under which the personal best score is kept in localStorage. */
+export const BEST_SCORE_KEY = 'tide-tap:best-score';
+
+/** Parses a stored best score into a non-negative integer, ignoring junk. */
+export function parseBestScore(raw: string | null): number {
+  if (!raw) return 0;
+  const value = Number.parseInt(raw, 10);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
 /** 0..1 intensity of the speed ramp, used for visuals. */
 export function intensityFor(index: number, count: number = WAVES_PER_RUN): number {
   if (count <= 1) return 0;

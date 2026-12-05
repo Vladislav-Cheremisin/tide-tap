@@ -6,6 +6,8 @@ import { useGameStore } from './game/store';
 
 describe('App', () => {
   beforeEach(() => {
+    localStorage.clear();
+    useGameStore.setState({ bestScore: 0, newRecord: false });
     useGameStore.getState().reset();
   });
 
@@ -51,6 +53,19 @@ describe('App', () => {
     expect(screen.getByText('Волна победила')).toBeInTheDocument();
     expect(screen.getAllByText('420').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Рестарт' })).toBeInTheDocument();
+  });
+
+  it('marks a new record on the results screen', () => {
+    useGameStore.setState({ phase: 'lost', score: 420, bestCombo: 7, bestScore: 100, newRecord: true });
+    render(<App />);
+    expect(screen.getByTestId('record')).toHaveTextContent('Новый рекорд');
+  });
+
+  it('shows the previous record when it is not beaten', () => {
+    useGameStore.setState({ phase: 'won', score: 80, bestCombo: 3, bestScore: 500, newRecord: false });
+    render(<App />);
+    expect(screen.getByTestId('best-score')).toHaveTextContent('Рекорд: 500');
+    expect(screen.queryByTestId('record')).toBeNull();
   });
 
   it('tapping during play registers a hit', () => {

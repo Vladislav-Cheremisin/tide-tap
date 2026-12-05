@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { GOOD_WINDOW, MAX_TIDE, WAVES_PER_RUN } from './logic';
+import { BEST_SCORE_KEY, GOOD_WINDOW, MAX_TIDE, WAVES_PER_RUN } from './logic';
 import { useGameStore } from './store';
 
 const get = () => useGameStore.getState();
 
 describe('game store', () => {
   beforeEach(() => {
+    localStorage.clear();
+    useGameStore.setState({ bestScore: 0, newRecord: false });
     get().reset();
   });
 
@@ -90,6 +92,31 @@ describe('game store', () => {
     }
     expect(get().phase).toBe('won');
     expect(get().bestCombo).toBe(WAVES_PER_RUN);
+  });
+
+  it('saves a new best score to localStorage on a winning run', () => {
+    get().start(0);
+    for (let i = 0; i < WAVES_PER_RUN; i += 1) {
+      get().tap(get().startedAt + get().waves[i].hitTime);
+    }
+    expect(get().phase).toBe('won');
+    expect(get().bestScore).toBe(get().score);
+    expect(get().newRecord).toBe(true);
+    expect(localStorage.getItem(BEST_SCORE_KEY)).toBe(String(get().score));
+  });
+
+  it('keeps the record when a later run scores less', () => {
+    localStorage.setItem(BEST_SCORE_KEY, '5000');
+    useGameStore.setState({ bestScore: 5000 });
+    get().start(0);
+    get().tap(0);
+    for (let i = 0; i < WAVES_PER_RUN; i += 1) {
+      get().tick(get().waves[i].hitTime + GOOD_WINDOW + 1);
+    }
+    expect(get().phase).toBe('lost');
+    expect(get().bestScore).toBe(5000);
+    expect(get().newRecord).toBe(false);
+    expect(localStorage.getItem(BEST_SCORE_KEY)).toBe('5000');
   });
 
   it('reset returns to ready', () => {

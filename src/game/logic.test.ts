@@ -4,6 +4,7 @@ import {
   GOOD_WINDOW,
   intensityFor,
   intervalFor,
+  parseBestScore,
   isWaveMissed,
   judgementFor,
   judgementForWave,
@@ -189,6 +190,16 @@ describe('speedFor', () => {
     expect(speedFor(RHYTHM.stageEvery * 3)).toBeGreaterThan(
       speedFor(RHYTHM.stageEvery),
     );
+  });
+});
+
+describe('parseBestScore', () => {
+  it('reads a stored record and ignores junk', () => {
+    expect(parseBestScore('520')).toBe(520);
+    expect(parseBestScore(null)).toBe(0);
+    expect(parseBestScore('')).toBe(0);
+    expect(parseBestScore('abc')).toBe(0);
+    expect(parseBestScore('-5')).toBe(0);
   });
 });
 
