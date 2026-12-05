@@ -19,6 +19,7 @@ export type Phase = 'ready' | 'playing' | 'won' | 'lost';
 export interface LastHit {
   judgement: Judgement;
   gained: number;
+  multiplier: number;
   label: string;
   /** Elapsed time (ms since run start) when the tap landed. */
   at: number;
@@ -65,9 +66,10 @@ function registerMiss(state: GameState): Partial<GameState> {
     combo: result.combo,
     multiplier: result.multiplier,
     tide,
-      lastHit: {
+    lastHit: {
       judgement: 'miss',
       gained: 0,
+      multiplier: result.multiplier,
       label: result.label,
       at: state.waves[state.waveIndex]?.hitTime ?? 0,
     },
@@ -129,7 +131,13 @@ export const useGameStore = create<GameState>((set) => ({
         bestCombo: Math.max(state.bestCombo, result.combo),
         multiplier: result.multiplier,
         tide,
-        lastHit: { judgement, gained: result.gained, label: result.label, at: elapsed },
+        lastHit: {
+          judgement,
+          gained: result.gained,
+          multiplier: result.multiplier,
+          label: result.label,
+          at: elapsed,
+        },
         waveIndex: nextIndex,
         splashId: state.splashId + 1,
         phase: tide <= 0 ? 'lost' : isLast ? 'won' : state.phase,
