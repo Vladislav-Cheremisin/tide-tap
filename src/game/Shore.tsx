@@ -1,4 +1,5 @@
 import { intervalFor, MAX_TIDE, tempoFor, waveProgress } from './logic';
+import { Splash } from './Splash';
 import { isHitFresh, useGameStore } from './store';
 
 export function Shore() {
@@ -45,13 +46,20 @@ export function Shore() {
         <div className="wave-crest" />
       </div>
 
+      <div className="shoreline-effect">
+        <Splash />
+      </div>
+
       {flash && (
         <div
           key={`${waveIndex}-${lastHit?.at}`}
           className={`hit hit--${flash.judgement}`}
           data-testid="hit-flash"
         >
-          <span className="hit__label">{flash.label}</span>
+          <span className="hit__label">
+            {flash.label}
+            {flash.multiplier > 1 && <em className="hit__x"> x{flash.multiplier}</em>}
+          </span>
           {flash.gained > 0 && <span className="hit__score">+{flash.gained}</span>}
         </div>
       )}
