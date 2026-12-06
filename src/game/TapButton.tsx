@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { beep, feedback } from './feedback';
 import { useGameStore } from './store';
 
 export function TapButton() {
@@ -8,9 +9,14 @@ export function TapButton() {
   const lastHit = useGameStore((s) => s.lastHit);
 
   const handleTap = () => {
-    if (phase === 'playing') tap(performance.now());
-    else if (phase === 'ready' || phase === 'won' || phase === 'lost') {
+    if (phase === 'playing') {
+      const before = useGameStore.getState().lastHit;
+      tap(performance.now());
+      const after = useGameStore.getState().lastHit;
+      if (after && after !== before) feedback(after.judgement);
+    } else if (phase === 'ready' || phase === 'won' || phase === 'lost') {
       start(performance.now());
+      beep('beat');
     }
   };
 
