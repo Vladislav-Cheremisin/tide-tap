@@ -289,7 +289,9 @@
 
 .tap {
   position: relative;
-  width: min(46vw, 180px);
+  width: min(58vw, 220px);
+  min-width: 132px;
+  min-height: 132px;
   aspect-ratio: 1;
   border: none;
   border-radius: 50%;
@@ -441,7 +443,17 @@
     height: 52px;
   }
   .tap {
-    width: min(38vw, 130px);
+    width: min(44vw, 150px);
+    min-width: 108px;
+    min-height: 108px;
     font-size: 18px;
+  }
+}
+
+@media (pointer: coarse) {
+  .tap {
+    width: min(62vw, 240px);
+    min-width: 150px;
+    min-height: 150px;
   }
 }
