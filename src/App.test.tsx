@@ -35,8 +35,17 @@ describe('App', () => {
     expect(screen.getByTestId('stage')).toHaveTextContent('Зыбь');
   });
 
-  it('shows the tempo growing above 100% on later waves', () => {
+  it('shifts the tide theme as difficulty stages advance', () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
+    expect(screen.getByTestId('shore')).toHaveAttribute('data-theme', '0');
+    act(() => {
+      useGameStore.setState({ waveIndex: 16 });
+    });
+    expect(screen.getByTestId('shore')).toHaveAttribute('data-theme', '2');
+  });
+
+  it('shows the tempo growing above 100% on later waves', () => {    render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Играть' }));
     expect(screen.getByTestId('stage')).toHaveTextContent('темп 100%');
     act(() => {

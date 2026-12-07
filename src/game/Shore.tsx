@@ -1,4 +1,4 @@
-import { intervalFor, MAX_TIDE, speedFor, waveProgress } from './logic';
+import { intervalFor, MAX_TIDE, speedFor, stageFor, waveProgress } from './logic';
 import { Splash } from './Splash';
 import { isHitFresh, useGameStore } from './store';
 
@@ -23,11 +23,13 @@ export function Shore() {
   const flash = lastHit && hitFresh ? lastHit : null;
   const tideRatio = tide / MAX_TIDE;
   const tempo = speedFor(waveIndex) - 1;
+  const theme = stageFor(waveIndex).index;
 
   return (
     <div
       className="shore"
       data-testid="shore"
+      data-theme={theme}
       data-tempo={tempo.toFixed(3)}
       style={{ '--tempo': tempo } as React.CSSProperties}
     >

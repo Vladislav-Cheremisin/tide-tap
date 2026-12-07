@@ -62,6 +62,42 @@
   position: relative;
   flex: 1;
   overflow: hidden;
+  --sky-top: #7fd1e8;
+  --sky-bottom: #ffe6b0;
+  --sea: #1f7fa8;
+  --sea-deep: #0d4f6b;
+  transition:
+    background 0.6s ease;
+}
+
+/* Tide themes: each difficulty stage shifts the palette. */
+.shore[data-theme='1'] {
+  --sky-top: #6cc2de;
+  --sky-bottom: #ffd59a;
+  --sea: #1b7196;
+  --sea-deep: #0a455e;
+}
+
+.shore[data-theme='2'] {
+  --sky-top: #5aa9cf;
+  --sky-bottom: #f7b98c;
+  --sea: #16618a;
+  --sea-deep: #093a52;
+}
+
+.shore[data-theme='3'] {
+  --sky-top: #477fa8;
+  --sky-bottom: #e59a7d;
+  --sea: #104d72;
+  --sea-deep: #062c40;
+}
+
+.shore,
+.shore * {
+  transition:
+    background-color 0.6s ease,
+    background-image 0.6s ease,
+    border-color 0.6s ease;
 }
 
 .sky {
