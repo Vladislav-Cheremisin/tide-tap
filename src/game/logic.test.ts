@@ -8,11 +8,14 @@ import {
   isWaveMissed,
   judgementFor,
   judgementForWave,
+  MAX_SPLASH_DROPS,
   MAX_TIDE,
+  MIN_SPLASH_DROPS,
   PERFECT_WINDOW,
   RHYTHM,
   scoreFor,
   speedFor,
+  splashDropsFor,
   stageFor,
   windowsFor,
   tempoFor,
@@ -190,6 +193,16 @@ describe('speedFor', () => {
     expect(speedFor(RHYTHM.stageEvery * 3)).toBeGreaterThan(
       speedFor(RHYTHM.stageEvery),
     );
+  });
+});
+
+describe('splashDropsFor', () => {
+  it('throws more droplets as the surf speeds up', () => {
+    expect(splashDropsFor(0)).toBe(MIN_SPLASH_DROPS);
+    expect(splashDropsFor(RHYTHM.stageEvery * 3)).toBeGreaterThan(
+      splashDropsFor(0),
+    );
+    expect(splashDropsFor(9999)).toBe(MAX_SPLASH_DROPS);
   });
 });
 

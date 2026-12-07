@@ -160,6 +160,19 @@ export function speedFor(index: number, config: RhythmConfig = RHYTHM): number {
   return config.baseInterval / intervalFor(index, config);
 }
 
+/**
+ * Number of splash droplets a successful tap throws. Grows with the real
+ * speed of the run so bursts get denser as the surf accelerates.
+ */
+export const MIN_SPLASH_DROPS = 10;
+export const MAX_SPLASH_DROPS = 22;
+
+export function splashDropsFor(index: number, config: RhythmConfig = RHYTHM): number {
+  const speed = speedFor(index, config);
+  const extra = Math.round((speed - 1) * 18);
+  return Math.min(MAX_SPLASH_DROPS, MIN_SPLASH_DROPS + Math.max(0, extra));
+}
+
 /** Key under which the personal best score is kept in localStorage. */
 export const BEST_SCORE_KEY = 'tide-tap:best-score';
 
