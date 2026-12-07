@@ -19,11 +19,11 @@ export interface RhythmConfig {
 
 export const RHYTHM: RhythmConfig = {
   baseInterval: 1400,
-  minInterval: 520,
-  speedUp: 0.92,
+  minInterval: 440,
+  speedUp: 0.95,
   firstDelay: 1800,
   stageEvery: 8,
-  stageBoost: 0.88,
+  stageBoost: 0.9,
 };
 
 /** A named difficulty step; later stages tighten the interval and the windows. */

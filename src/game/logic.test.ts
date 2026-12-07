@@ -47,6 +47,13 @@ describe('intervalFor', () => {
     expect(intervalFor(5)).toBeLessThan(intervalFor(0));
     expect(intervalFor(999)).toBe(RHYTHM.minInterval);
   });
+
+  it('keeps tightening across the whole run instead of flattening early', () => {
+    const midInterval = intervalFor(16);
+    const lateInterval = intervalFor(24);
+    expect(lateInterval).toBeLessThan(midInterval);
+    expect(lateInterval).toBeLessThan(intervalFor(0));
+  });
 });
 
 describe('buildWaves', () => {
